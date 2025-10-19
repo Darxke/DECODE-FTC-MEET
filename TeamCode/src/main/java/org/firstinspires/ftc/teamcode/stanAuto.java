@@ -25,14 +25,14 @@ public class stanAuto extends LinearOpMode {
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
         intakeM = hardwareMap.get(CRServo.class, "intakeM");
         outtake.setDirection(DcMotorSimple.Direction.REVERSE);
-        Pose2d start = new Pose2d(-56, -8, Math.toRadians(9.45));
+        Pose2d start = new Pose2d(56, -8, Math.toRadians(9.45));
 
         // Your RR 1.0 drive (ctor with start pose, like in your file)
         MecanumDrive drive = new MecanumDrive(hardwareMap, start);
 
         // === Path you requested ===
 
-        Action path = drive.actionBuilder(new Pose2d(-56, -8, Math.toRadians(9.45)))
+        Action path = drive.actionBuilder(new Pose2d(56, -8, Math.toRadians(9.45)))
                 .strafeToLinearHeading(new Vector2d(-15, -8), Math.toRadians(225))
                 .strafeToLinearHeading(new Vector2d(-56, -52), Math.toRadians(225))
                 .build();

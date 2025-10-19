@@ -15,32 +15,36 @@ import com.qualcomm.robotcore.hardware.Servo;
 import org.firstinspires.ftc.teamcode.MecanumDrive; // RR 1.0 quickstart drive
 
 @Config
-@Autonomous(name = "RR1.0: Spline-Line-Strafe Demo", group = "Autonomous")
+@Autonomous(name = "RRAuto", group = "Autonomous")
 public class AutoTest extends LinearOpMode {
     private DcMotorEx outtake;
     private CRServo intakeM;
+    private DcMotorEx intake;
+    private Servo outtakeL;
     @Override
     public void runOpMode() {
         // Start pose — place robot here. Change if your field frame is different.
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
         intakeM = hardwareMap.get(CRServo.class, "intakeM");
+        outtakeL = hardwareMap.get(Servo.class, "outtakeL");
         outtake.setDirection(DcMotorSimple.Direction.REVERSE);
-        Pose2d start = new Pose2d(-15.0, -15.0, Math.toRadians(225));
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
+        Pose2d start = new Pose2d(-52, -52, Math.toRadians(225));
 
         // Your RR 1.0 drive (ctor with start pose, like in your file)
         MecanumDrive drive = new MecanumDrive(hardwareMap, start);
 
         // === Path you requested ===
-        Action forward = drive.actionBuilder(start)
-                .strafeToConstantHeading(new Vector2d(-20,-20))
+
+        Action back = drive.actionBuilder(start)
+                .strafeToConstantHeading(new Vector2d(-34, -34))
                 .build();
-        Action path = drive.actionBuilder(new Pose2d(-17, -17, Math.toRadians(225)))
-                .splineTo(new Vector2d(-12.5, -38), Math.toRadians(270))
-                .lineToY(-52)
-                .strafeToLinearHeading(new Vector2d(-15, -15), Math.toRadians(225))
-                .splineToLinearHeading(new Pose2d(12.5, -38, Math.toRadians(270)), Math.toRadians(270))
-                .lineToY(-52)
-                .strafeToLinearHeading(new Vector2d(-15, -15), Math.toRadians(225))
+        Action forward = drive.actionBuilder(new Pose2d(-34,-34, Math.toRadians(225)))
+                .strafeToConstantHeading(new Vector2d(-52,-52))
+                .build();
+        Action out = drive.actionBuilder(new Pose2d(-34, -34, Math.toRadians(225)))
+                .strafeToConstantHeading(new Vector2d(-5, -30))
                 .build();
 
         telemetry.addLine("Ready (RR 1.0). Set robot at start pose.");
@@ -50,13 +54,29 @@ public class AutoTest extends LinearOpMode {
         if (isStopRequested()) return;
 
         // Run the whole thing
-        outtake.setPower(1);
+        outtake.setPower(0.8);
+        sleep(2000);
         intakeM.setPower(1);
-        sleep(3000);
-        Actions.runBlocking(forward);
-        sleep(3000);
-        outtake.setPower(0);
-        intakeM.setPower(0);
-        Actions.runBlocking(path);
+        intake.setPower(0.5);
+        sleep(1000);
+        Actions.runBlocking(back);
+        sleep(1000);
+        outtakeL.setPosition(0.267);
+        sleep(300);
+        outtakeL.setPosition(0);
+        sleep(1000);
+        outtakeL.setPosition(0.267);
+        sleep(1000);
+        outtakeL.setPosition(0);
+//        intake.setPower(1);
+        sleep(500);
+        Actions.runBlocking(out);
+//        Actions.runBlocking(forward);
+//        sleep(1000);
+//        Actions.runBlocking(back);
+//        outtakeL.setPosition(0);
+//        sleep(3000);
+ //       Actions.runBlocking(path);
+ //       Actions.runBlocking(score);
     }
 }

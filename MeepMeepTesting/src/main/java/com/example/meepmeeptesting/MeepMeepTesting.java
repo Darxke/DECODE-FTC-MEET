@@ -14,13 +14,13 @@ public class MeepMeepTesting {
                 .setConstraints(60, 60, Math.toRadians(180), Math.toRadians(180), 15)
                 .build();
 
-        bot.runAction(bot.getDrive().actionBuilder(new Pose2d(-15, -15, Math.toRadians(225)))
-                .splineTo(new Vector2d(-12.5, -38), Math.toRadians(270))
-                .lineToY(-52)
-                .strafeToLinearHeading(new Vector2d(-15, -15), Math.toRadians(225))
-                .splineToLinearHeading(new Pose2d(12.5, -38, Math.toRadians(270)), Math.toRadians(270))
-                .lineToY(-52)
-                .strafeToLinearHeading(new Vector2d(-15, -15), Math.toRadians(225))
+        bot.runAction(bot.getDrive().actionBuilder(new Pose2d(-52, -52, Math.toRadians(225)))
+                .strafeToConstantHeading(new Vector2d(-34, -34))
+                .strafeToConstantHeading(new Vector2d(-52,-52))
+
+//                .splineToLinearHeading(new Pose2d(12.5, -38, Math.toRadians(270)), Math.toRadians(270))
+//                .lineToY(-52)
+//                .strafeToLinearHeading(new Vector2d(-15, -15), Math.toRadians(225))
 
 
 

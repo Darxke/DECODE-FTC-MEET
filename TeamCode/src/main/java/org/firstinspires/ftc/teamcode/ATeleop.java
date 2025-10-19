@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 @TeleOp(name = "ATeleop")
@@ -13,12 +14,11 @@ public class ATeleop extends LinearOpMode {
     private DcMotor leftFront;
     private DcMotor rightBack;
     private DcMotor rightFront;
-    private DcMotor intakeL;
-    private DcMotor intakeR;
+    private DcMotor intake;
     private DcMotor outtake;
 
     private CRServo intakeM; // CRServo, not Servo
-    private CRServo outtakeL;
+    private Servo outtakeL;
     private CRServo outtakeR;
 
     @Override
@@ -28,12 +28,10 @@ public class ATeleop extends LinearOpMode {
         leftBack = hardwareMap.get(DcMotor.class, "leftBack");
         rightFront = hardwareMap.get(DcMotor.class, "rightFront");
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
-        intakeL = hardwareMap.get(DcMotor.class, "intakeL");
-        intakeR = hardwareMap.get(DcMotor.class, "intakeR");
+        intake = hardwareMap.get(DcMotor.class, "intake");
         outtake = hardwareMap.get(DcMotor.class, "outtake");
         intakeM = hardwareMap.get(CRServo.class, "intakeM");
-        outtakeR = hardwareMap.get(CRServo.class, "outtakeR"); // CRServo mapping
-        outtakeL = hardwareMap.get(CRServo.class, "outtakeL"); // CRServo mapping
+        outtakeL = hardwareMap.get(Servo.class, "outtakeL"); // CRServo mapping
 
         // CRServo mapping
 
@@ -42,10 +40,9 @@ public class ATeleop extends LinearOpMode {
         rightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setDirection(DcMotor.Direction.REVERSE);
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
         rightBack.setDirection(DcMotor.Direction.REVERSE);
-        intakeL.setDirection(DcMotor.Direction.REVERSE);
         outtake.setDirection(DcMotor.Direction.REVERSE);
-        outtakeR.setDirection(DcMotorSimple.Direction.REVERSE);
 
         waitForStart();
         if (opModeIsActive()){
@@ -73,31 +70,40 @@ public class ATeleop extends LinearOpMode {
                 // ================== TOGGLES ==================
                 // Right bumper: toggle both intakes + CRServo
                 if (gamepad2.right_bumper) {
-                    if (intakeL.getPower() == 0 && intakeR.getPower() == 0) {
-                        intakeL.setPower(1.0);
-                        intakeR.setPower(1.0);
+                    if ( intake.getPower() == 0) {
+                        intake.setPower(1.0);
                         intakeM.setPower(1.0);// CRServo forward
                     } else {
-                        intakeL.setPower(0);
-                        intakeR.setPower(0);
+                        intake.setPower(0);
                         intakeM.setPower(0); // CRServo stop
                     }
                     while (opModeIsActive() && gamepad2.right_bumper) { idle(); }
                 }
 
                 // B button: toggle outtake
-                if (gamepad2.b){
-                    if (outtake.getPower() == 0) {
-                        outtake.setPower(1.0);
-                        outtakeL.setPower(1);
-                        outtakeR.setPower(1);
-                    } else {
-                        outtake.setPower(0);
-                        outtakeL.setPower(0);
-                        outtakeR.setPower(0);
-                    }
-                    while (opModeIsActive() && gamepad2.b) { idle(); }
+                // inside loop
+                if (gamepad2.y) {
+                    // open servo
+                    outtakeL.setPosition(0.267);
                 }
+                else if (gamepad2.a){
+                    // default servo position
+                    outtakeL.setPosition(0);
+                }
+
+                if (gamepad2.b) {
+
+                    intakeM.setPower(1.0);
+                    outtake.setPower(1.0);
+                }
+                if (gamepad2.x){
+                    outtake.setPower(0.0);
+                    intakeM.setPower(0);
+                }
+
+
+// DO NOT block with while(...gamepad2.b). Let the loop iterate.
+
                 // ==============================================
             }
         }
